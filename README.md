@@ -23,9 +23,9 @@ docker run --rm -e ANTHROPIC_API_KEY=... -v "$PWD/runs:/app/runs" \
 단계별로 따로 돌릴 수도 있습니다.
 
 ```bash
-logster record "<링크>"          # 참석해서 기록만
-logster transcribe runs/<폴더>   # 전사만
-logster summarize runs/<폴더>    # 요약만
+python -m logster record "<링크>"          # 참석해서 기록만
+python -m logster transcribe runs/<폴더>   # 전사만
+python -m logster summarize runs/<폴더>    # 요약만
 ```
 
 ### 주요 옵션
