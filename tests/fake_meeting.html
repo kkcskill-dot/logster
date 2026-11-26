@@ -1,0 +1,57 @@
+<!doctype html>
+<!-- Teams 참가 흐름을 흉내 낸 테스트용 페이지. 실제 Teams UI가 아니다. -->
+<meta charset="utf-8">
+<title>Fake meeting</title>
+<style>
+  body { font-family: sans-serif; margin: 0; }
+  #slide { height: 560px; display: flex; align-items: center; justify-content: center; font-size: 72px; }
+</style>
+<div id="launcher"><button data-tid="joinOnWeb">Continue on this browser</button></div>
+<div id="prejoin" hidden>
+  <input data-tid="prejoin-display-name-input" placeholder="Type your name">
+  <button data-tid="toggle-mute" role="switch" aria-checked="true">Mic</button>
+  <button data-tid="toggle-video" role="switch" aria-checked="true">Camera</button>
+  <button data-tid="prejoin-join-button">Join now</button>
+</div>
+<div id="call" hidden>
+  <div id="slide"></div>
+  <button id="hangup-button" aria-label="Leave">Leave</button>
+</div>
+<script>
+  const $ = (s) => document.querySelector(s);
+  window.joinedAs = null;
+  $('[data-tid="joinOnWeb"]').onclick = () => { $('#launcher').hidden = true; $('#prejoin').hidden = false; };
+  for (const t of document.querySelectorAll('[role="switch"]')) {
+    t.onclick = () => t.setAttribute('aria-checked', t.getAttribute('aria-checked') === 'true' ? 'false' : 'true');
+  }
+  $('[data-tid="prejoin-join-button"]').onclick = () => {
+    window.joinedAs = $('[data-tid="prejoin-display-name-input"]').value;
+    window.micOn = $('[data-tid="toggle-mute"]').getAttribute('aria-checked');
+    window.camOn = $('[data-tid="toggle-video"]').getAttribute('aria-checked');
+    $('#prejoin').hidden = true;
+    // 로비 대기 1초 후 입장.
+    setTimeout(startCall, 1000);
+  };
+  function startCall() {
+    $('#call').hidden = false;
+    // 발표자 음성 대신 440Hz 톤을 재생한다.
+    const ctx = new AudioContext();
+    const osc = ctx.createOscillator();
+    osc.frequency.value = 440;
+    osc.connect(ctx.destination);
+    osc.start();
+    // 슬라이드 3장을 4초 간격으로 넘기고 회의를 끝낸다.
+    const slides = [['Slide 1', '#fff'], ['Slide 2', '#246'], ['Slide 3', '#f80']];
+    let i = 0;
+    const show = () => { $('#slide').textContent = slides[i][0]; $('#slide').style.background = slides[i][1]; };
+    show();
+    const timer = setInterval(() => {
+      i += 1;
+      if (i < slides.length) return show();
+      clearInterval(timer);
+      osc.stop();
+      $('#call').remove();
+      document.body.textContent = 'The meeting has ended';
+    }, 4000);
+  }
+</script>

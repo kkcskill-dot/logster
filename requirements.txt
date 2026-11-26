@@ -1,0 +1,4 @@
+playwright>=1.60
+anthropic>=2.14
+faster-whisper>=1.2
+pillow>=11
